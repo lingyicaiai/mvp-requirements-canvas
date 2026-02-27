@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MVP Requirements Canvas</title>
+  <style>
+    body{font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;max-width:980px;margin:24px auto;padding:0 16px;color:#111}
+    h1{font-size:28px;margin:0 0 8px} .muted{color:#666;margin-bottom:16px}
+    textarea,input,select,button{font:inherit}
+    textarea{width:100%;min-height:100px;padding:10px;border:1px solid #ddd;border-radius:10px}
+    .row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
+    .card{border:1px solid #eee;border-radius:12px;padding:12px;background:#fafafa}
+    button{background:#111;color:#fff;border:none;border-radius:10px;padding:10px 14px;cursor:pointer}
+    pre{white-space:pre-wrap;background:#0b1020;color:#e9f0ff;border-radius:12px;padding:14px;line-height:1.45}
+  </style>
+</head>
+<body>
+  <h1>MVP Requirements Canvas</h1>
+  <div class="muted">把“想法”快速拆成可执行 MVP：用户痛点、范围、页面结构、数据模型、开发任务、上线检查。</div>
+
+  <label>一句话想法</label>
+  <textarea id="idea" placeholder="例如：做一个给自媒体人用的‘爆款标题重写器’，输入旧标题输出10个新标题模板"></textarea>
+
+  <div class="row">
+    <div class="card">
+      <label>目标用户</label>
+      <input id="user" style="width:100%;padding:8px;border:1px solid #ddd;border-radius:8px" placeholder="例如：独立开发者 / 内容创作者" />
+    </div>
+    <div class="card">
+      <label>交付时限</label>
+      <select id="time" style="width:100%;padding:8px;border:1px solid #ddd;border-radius:8px">
+        <option>60 分钟</option><option selected>90 分钟</option><option>1 天</option>
+      </select>
+    </div>
+  </div>
+
+  <button id="gen">生成 MVP 需求清单</button>
+  <button id="copy" style="margin-left:8px;background:#374151">复制结果</button>
+
+  <h3>输出</h3>
+  <pre id="out">等待生成...</pre>
+
+<script>
+const $=id=>document.getElementById(id);
+function inferFeatures(idea){
+  const map=[
+    [/标题|headline|copy/i,["输入区","模板选择","批量生成","一键复制"]],
+    [/模板|template/i,["模板库","筛选标签","收藏常用模板","导出 Markdown"]],
+    [/自动化|automation|workflow/i,["步骤配置","参数面板","执行日志","结果下载"]],
+    [/数据|表格|csv/i,["文件上传","字段映射","预览校验","导出结果"]]
+  ];
+  for(const [re,feat] of map){ if(re.test(idea)) return feat }
+  return ["核心输入表单","规则处理引擎","结果面板","导出/复制"];
+}
+function generate(){
+  const idea=$("idea").value.trim()||"一个提升效率的小工具";
+  const user=$("user").value.trim()||"目标用户未指定";
+  const t=$("time").value;
+  const features=inferFeatures(idea);
+  const tasks=[
+    "搭建单页前端（HTML/CSS/JS）",
+    "实现核心输入→处理→输出流程",
+    "加入本地存储与复制导出",
+    "补 README 与部署配置（Vercel）"
+  ];
+  const txt=`# MVP Requirements Canvas\n\n## 1) 问题定义\n- 想法：${idea}\n- 目标用户：${user}\n- 交付时限：${t}\n\n## 2) 成功标准（首版）\n- 用户 30 秒内理解并可上手\n- 完成一次核心流程耗时 < 2 分钟\n- 输出结果可复制或导出\n\n## 3) 功能范围（Must Have）\n${features.map(x=>`- ${x}`).join("\n")}\n\n## 4) 页面与信息架构\n- 页面 A：输入与参数配置\n- 页面 B：结果预览与导出\n\n## 5) 数据模型（最小）\n- Input: { rawText, options }\n- Output: { items[], createdAt }\n\n## 6) 开发任务清单（90 分钟版本）\n${tasks.map((x,i)=>`${i+1}. ${x}`).join("\n")}\n\n## 7) 风险与规避\n- 范围膨胀：仅保留 1 条核心用户路径\n- 结果质量不稳定：先做规则模板，再迭代智能化\n\n## 8) 上线 Checklist\n- [ ] 移动端可用\n- [ ] 空输入与异常处理\n- [ ] README 写清目标与限制\n- [ ] vercel.json 可直接部署\n`;
+  $("out").textContent=txt;
+}
+$("gen").onclick=generate;
+$("copy").onclick=async()=>{try{await navigator.clipboard.writeText($("out").textContent);$("copy").textContent="已复制";setTimeout(()=>$("copy").textContent="复制结果",1200);}catch{}}
+</script>
+</body></html>
